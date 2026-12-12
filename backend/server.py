@@ -14,6 +14,13 @@ app.add_middleware(
 def home():
     return {"message": "JobTrack API is running"}
 
+applications = []
+
 @app.get("/api/applications")
 def get_applications():
-    return []
+    return applications
+
+@app.post("/api/applications")
+def add_application(application: dict):
+    applications.append(application)
+    return application
