@@ -2,9 +2,143 @@
 <html>
 <head>
     <title>JobTrack</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 20px;
+            background: #f5f7fb;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 10px;
+        }
+
+        input, select, button {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        button {
+            cursor: pointer;
+            background: #222;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+    </style>
 </head>
+
 <body>
-    <h1>JobTrack</h1>
+
+    <h1>📋 JobTrack</h1>
     <p>Manage your job applications in one place.</p>
+
+    <div class="card">
+        <h2>Add Application</h2>
+
+        <input id="company" placeholder="Company">
+        <input id="role" placeholder="Job Role">
+        <input id="deadline" type="date">
+
+        <select id="status">
+            <option>Applied</option>
+            <option>Interview</option>
+            <option>Rejected</option>
+            <option>Selected</option>
+        </select>
+
+        <button onclick="addApplication()">Add Application</button>
+    </div>
+
+    <div class="card">
+        <h2>My Applications</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Company</th>
+                    <th>Role</th>
+                    <th>Deadline</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody id="applications"></tbody>
+        </table>
+    </div>
+
+<script>
+
+let applications = [];
+
+function addApplication() {
+
+    const company = document.getElementById("company").value;
+    const role = document.getElementById("role").value;
+    const deadline = document.getElementById("deadline").value;
+    const status = document.getElementById("status").value;
+
+    if (!company || !role || !deadline) {
+        alert("Please fill all fields");
+        return;
+    }
+
+    applications.push({
+        company,
+        role,
+        deadline,
+        status
+    });
+
+    displayApplications();
+
+    document.getElementById("company").value = "";
+    document.getElementById("role").value = "";
+    document.getElementById("deadline").value = "";
+}
+
+function displayApplications() {
+
+    const table = document.getElementById("applications");
+
+    table.innerHTML = "";
+
+    applications.forEach(app => {
+
+        table.innerHTML += `
+            <tr>
+                <td>${app.company}</td>
+                <td>${app.role}</td>
+                <td>${app.deadline}</td>
+                <td>${app.status}</td>
+            </tr>
+        `;
+
+    });
+}
+
+</script>
+
 </body>
 </html>
