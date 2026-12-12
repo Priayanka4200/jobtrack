@@ -36,6 +36,14 @@
             color: white;
         }
 
+        .delete {
+            background: #c62828;
+        }
+
+        .edit {
+            background: #555;
+        }
+
         table {
             width: 100%;
             margin-top: 20px;
@@ -82,6 +90,7 @@
                     <th>Role</th>
                     <th>Deadline</th>
                     <th>Status</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
@@ -95,17 +104,16 @@ let applications = [];
 
 const API_URL = "https://jobtrack-bpui.onrender.com/api/applications";
 
+
 async function loadApplications() {
 
-    try {
-        const response = await fetch(API_URL);
-        applications = await response.json();
-        displayApplications();
-    } catch (error) {
-        console.error("Error loading applications:", error);
-    }
+    const response = await fetch(API_URL);
 
+    applications = await response.json();
+
+    displayApplications();
 }
+
 
 async function addApplication() {
 
@@ -119,40 +127,99 @@ async function addApplication() {
         return;
     }
 
-    try {
+    const response = await fetch(API_URL, {
+        method: "POST",
 
-        const response = await fetch(API_URL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                company: company,
-                role: role,
-                deadline: deadline,
-                status: status
-            })
-        });
+        headers: {
+            "Content-Type": "application/json"
+        },
 
-        const application = await response.json();
+        body: JSON.stringify({
+            company,
+            role,
+            deadline,
+            status
+        })
+    });
 
-        applications.push(application);
+    const application = await response.json();
 
-        displayApplications();
+    applications.push(application);
 
-        document.getElementById("company").value = "";
-        document.getElementById("role").value = "";
-        document.getElementById("deadline").value = "";
+    displayApplications();
 
-    } catch (error) {
+    document.getElementById("company").value = "";
+    document.getElementById("role").value = "";
+    document.getElementById("deadline").value = "";
+}
 
-        alert("Could not connect to JobTrack backend.");
 
-        console.error(error);
+async function editApplication(id) {
 
+    const application = applications.find(app => app.id === id);
+
+    const company = prompt("Company:", application.company);
+
+    if (company === null) return;
+
+    const role = prompt("Job Role:", application.role);
+
+    if (role === null) return;
+
+    const deadline = prompt("Deadline (YYYY-MM-DD):", application.deadline);
+
+    if (deadline === null) return;
+
+    const status = prompt(
+        "Status (Applied / Interview / Rejected / Selected):",
+        application.status
+    );
+
+    if (status === null) return;
+
+
+    const response = await fetch(`${API_URL}/${id}`, {
+
+        method: "PUT",
+
+        headers: {
+            "Content-Type": "application/json"
+        },
+
+        body: JSON.stringify({
+            company,
+            role,
+            deadline,
+            status
+        })
+    });
+
+
+    const updated = await response.json();
+
+    const index = applications.findIndex(app => app.id === id);
+
+    applications[index] = updated;
+
+    displayApplications();
+}
+
+
+async function deleteApplication(id) {
+
+    if (!confirm("Delete this application?")) {
+        return;
     }
 
+    await fetch(`${API_URL}/${id}`, {
+        method: "DELETE"
+    });
+
+    applications = applications.filter(app => app.id !== id);
+
+    displayApplications();
 }
+
 
 function displayApplications() {
 
@@ -168,12 +235,24 @@ function displayApplications() {
                 <td>${app.role}</td>
                 <td>${app.deadline}</td>
                 <td>${app.status}</td>
+
+                <td>
+                    <button class="edit"
+                        onclick="editApplication('${app.id}')">
+                        Edit
+                    </button>
+
+                    <button class="delete"
+                        onclick="deleteApplication('${app.id}')">
+                        Delete
+                    </button>
+                </td>
             </tr>
         `;
 
     });
-
 }
+
 
 loadApplications();
 
