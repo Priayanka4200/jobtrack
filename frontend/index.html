@@ -2,6 +2,7 @@
 <html>
 <head>
     <title>JobTrack</title>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -92,7 +93,21 @@
 
 let applications = [];
 
-function addApplication() {
+const API_URL = "https://jobtrack-bpui.onrender.com/api/applications";
+
+async function loadApplications() {
+
+    try {
+        const response = await fetch(API_URL);
+        applications = await response.json();
+        displayApplications();
+    } catch (error) {
+        console.error("Error loading applications:", error);
+    }
+
+}
+
+async function addApplication() {
 
     const company = document.getElementById("company").value;
     const role = document.getElementById("role").value;
@@ -104,18 +119,39 @@ function addApplication() {
         return;
     }
 
-    applications.push({
-        company,
-        role,
-        deadline,
-        status
-    });
+    try {
 
-    displayApplications();
+        const response = await fetch(API_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                company: company,
+                role: role,
+                deadline: deadline,
+                status: status
+            })
+        });
 
-    document.getElementById("company").value = "";
-    document.getElementById("role").value = "";
-    document.getElementById("deadline").value = "";
+        const application = await response.json();
+
+        applications.push(application);
+
+        displayApplications();
+
+        document.getElementById("company").value = "";
+        document.getElementById("role").value = "";
+        document.getElementById("deadline").value = "";
+
+    } catch (error) {
+
+        alert("Could not connect to JobTrack backend.");
+
+        console.error(error);
+
+    }
+
 }
 
 function displayApplications() {
@@ -136,7 +172,10 @@ function displayApplications() {
         `;
 
     });
+
 }
+
+loadApplications();
 
 </script>
 
