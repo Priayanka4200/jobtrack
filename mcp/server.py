@@ -1,5 +1,6 @@
 from mcp.server.fastmcp import FastMCP
 import requests
+import os
 
 mcp = FastMCP("JobTrack")
 
@@ -64,4 +65,8 @@ def list_job_applications() -> str:
 
 
 if __name__ == "__main__":
-    mcp.run(transport="streamable-http")
+    mcp.run(
+        transport="streamable-http",
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 8000))
+    )
