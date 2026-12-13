@@ -1,8 +1,21 @@
 from mcp.server.fastmcp import FastMCP
+from mcp.server.transport_security import TransportSecuritySettings
 import requests
 import os
 
-mcp = FastMCP("JobTrack")
+transport_security = TransportSecuritySettings(
+    enable_dns_rebinding_protection=True,
+    allowed_hosts=[
+        "jobtrack-mcp.onrender.com",
+        "localhost",
+        "127.0.0.1",
+    ],
+)
+
+mcp = FastMCP(
+    "JobTrack",
+    transport_security=transport_security,
+)
 
 BACKEND_URL = "https://jobtrack-bpui.onrender.com/api/applications"
 
