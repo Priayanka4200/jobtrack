@@ -66,11 +66,6 @@ def list_job_applications() -> str:
 
 if __name__ == "__main__":
     mcp.settings.host = "0.0.0.0"
-    mcp.settings.allowed_hosts = [
-        "jobtrack-mcp.onrender.com",
-        "localhost",
-        "127.0.0.1"
-    ]
     mcp.settings.log_level = "DEBUG"
     mcp.settings.port = int(os.environ.get("PORT", 8000))
     mcp.run(transport="streamable-http")
